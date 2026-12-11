@@ -1,7 +1,8 @@
 /**
  * mario-hub75 — 8-bit Mario run cycle on a 64x64 HUB75 LED matrix (ESP32).
  *
- * Hardware: any ESP32 DevKit + HUB75-E 64x64 panel (1/32 scan).
+ * Hardware: classic ESP32 DevKit or Waveshare ESP32-S3-RGB-Matrix
+ *           + HUB75-E 64x64 panel (1/32 scan).
  * Library:  https://github.com/mrfaptastic/ESP32-HUB75-MatrixPanel-I2S-DMA
  *
  * Sprite data lives in include/sprites.h, generated from tools/render_sprites.py.
@@ -18,8 +19,23 @@
 #define PANEL_RES_Y 64
 #define PANEL_CHAIN 1
 
-// Default library pinout. If your wiring differs, change ONLY these numbers.
-// NOTE: E (uppercase, E_PIN=18) is REQUIRED for 64x64 panels — do not remove.
+#if defined(WAVESHARE_ESP32_S3_RGB_MATRIX)
+#define R1_PIN 4
+#define G1_PIN 5
+#define B1_PIN 6
+#define R2_PIN 7
+#define G2_PIN 15
+#define B2_PIN 16
+#define A_PIN  18
+#define B_PIN  8
+#define C_PIN  3
+#define D_PIN  42
+#define E_PIN  9
+#define LAT_PIN 40
+#define OE_PIN  2
+#define CLK_PIN 41
+#else
+// Classic ESP32 default wiring. E is required for 64x64 panels.
 #define R1_PIN 25
 #define G1_PIN 26
 #define B1_PIN 27
@@ -34,6 +50,7 @@
 #define LAT_PIN 4
 #define OE_PIN  15
 #define CLK_PIN 16
+#endif
 
 HUB75_I2S_CFG::i2s_pins panelPins = {
     R1_PIN, G1_PIN, B1_PIN, R2_PIN, G2_PIN, B2_PIN,
@@ -63,7 +80,6 @@ void setup() {
 
     HUB75_I2S_CFG mxconfig(PANEL_RES_X, PANEL_RES_Y, PANEL_CHAIN, panelPins);
     mxconfig.gpio.e = E_PIN;      // force-enable E line for 64x64 panels
-    mxconfig.ihs = false;         // set true (3-bit BCLK) if you see ghosting artifacts
     mxconfig.clkphase = false;    // flip to true if pixels look shifted by one
 
     display = new MatrixPanel_I2S_DMA(mxconfig);
@@ -79,7 +95,7 @@ void loop() {
     static uint8_t  frame      = 0;
     static uint32_t nextChange = 0;
 
-    if (millis() >= nextChange) {
+    if (static_cast<uint32_t>(millis() - nextChange) < UINT32_C(0x80000000)) {
         nextChange = millis() + FRAME_MS;
 
         display->fillScreenRGB888(0, 0, 0);

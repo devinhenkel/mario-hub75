@@ -13,6 +13,7 @@ CMakeLists.txt
 CMakeCache.txt
 
 # Python
+.venv/
 __pycache__/
 *.pyc
 
