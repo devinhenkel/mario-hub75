@@ -1,8 +1,12 @@
 # mario-hub75
 
-ESP32 / ESP32-S3 + 64x64 HUB75 LED matrix showing an 8-bit Mario run cycle.
+ESP32 / ESP32-S3 + 64x64 HUB75 LED matrix showing a 5-frame Sonic the Hedgehog run cycle (default), an 8-bit Mario run cycle, and a 5-frame Kirby run cycle. Press the onboard **BOOT** button (`GPIO 0`) to cycle between them.
 
-![preview](preview.png)
+![sonic preview](sonic_preview.png)
+
+![mario preview](preview.png)
+
+![kirby preview](kirby_preview.png)
 
 ## Hardware
 
@@ -56,18 +60,18 @@ Requires PlatformIO (`pip install platformio` or the VS Code extension).
 
 ## Editing the sprites
 
-The art lives in `tools/render_sprites.py` as ASCII art — the header is generated:
+The art lives in Python generator scripts — the headers and preview images are generated:
 
 ```bash
-python3 tools/render_sprites.py   # regenerates include/sprites.h + preview.png
+python3 tools/render_sonic.py     # regenerates assets/sonic_run.png, sonic_preview.png, include/sonic_sprites.h
+python3 tools/render_sprites.py   # regenerates preview.png, include/sprites.h
+python3 tools/render_kirby.py     # regenerates assets/kirby_run.png, kirby_preview.png, include/kirby_sprites.h
 ```
 
-`preview.png` shows exactly what the panel will render. Tweak frames there, not
-in the generated `.h`.
+`sonic_preview.png`, `preview.png`, and `kirby_preview.png` show what the panel will render (`assets/sonic_run.png` and `assets/kirby_run.png` are native 160x32 5-frame RGBA sprite sheets). Tweak frames in the scripts, not in the generated `.h` files.
 
 Tuning knobs in `src/main.cpp`:
-- `FRAME_MS` — animation speed (110ms ≈ brisk run)
-- `SPRITE_SCALE` — 3 = 48px sprite centered on the 64px panel
+- `ANIMS[]` — per-animation `frameMs` (80ms for Sonic, 110ms for Mario, 95ms for Kirby), `scale`, and vertical bob
 - `setBrightness8()` — panel brightness (these get *bright*)
 - Ghosting/one-pixel-shift issues: flip `mxconfig.clkphase`
 
