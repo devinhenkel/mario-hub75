@@ -3,6 +3,9 @@
 .pioenvs/
 .piolibdeps/
 
+# Local device credentials
+include/secrets.h
+
 # VS Code
 .vscode/
 .history/
